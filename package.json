@@ -1,0 +1,15 @@
+{
+  "name": "building-centre-srinagar",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Runs the client (React) and server (Node API) together. Each folder can also be used on its own.",
+  "scripts": {
+    "postinstall": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -k -n server,client -c green,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.0"
+  }
+}
