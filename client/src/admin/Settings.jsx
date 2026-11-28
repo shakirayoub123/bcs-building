@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Building, Building2, Database, Download, ExternalLink, KeyRound, Loader2, Phone, RotateCcw, Save, Sparkles, Upload } from 'lucide-react'
 import { useAuth, useData, useToast } from '../store/store'
+import { apiUrl } from '../lib/api'
 import { Confirm } from './CrudPage'
 
 const GROUPS = [
@@ -108,7 +109,7 @@ export default function Settings() {
         <h3 className="mb-1 flex items-center gap-2 font-display text-lg font-bold"><Database className="h-5 w-5 text-brand-600" />Backup & data</h3>
         <p className="mb-5 text-sm text-ink-mute">All content and enquiries are stored on the server. Download a backup regularly. Uploaded photos and PDFs live in the server’s <code className="rounded bg-sand-100 px-1">uploads</code> folder, so back that folder up too.</p>
         <div className="flex flex-wrap gap-3">
-          <a href="/api/backup" className="btn-outline"><Download className="h-4 w-4" />Download backup</a>
+          <a href={apiUrl('/api/backup')} className="btn-outline"><Download className="h-4 w-4" />Download backup</a>
           <button onClick={() => fileRef.current.click()} className="btn-outline"><Upload className="h-4 w-4" />Restore backup</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { doRestore(e.target.files[0]); e.target.value = '' }} />
           <button onClick={() => setReset(true)} className="btn ml-auto border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"><RotateCcw className="h-4 w-4" />Reset all content</button>

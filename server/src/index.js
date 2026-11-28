@@ -87,8 +87,11 @@ function persist() {
 const app = express()
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1)
 app.disable('x-powered-by')
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean)
+
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: ALLOWED_ORIGINS.length ? { policy: 'cross-origin' } : { policy: 'same-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -97,11 +100,26 @@ app.use(helmet({
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
       frameSrc: ['https://maps.google.com', 'https://www.google.com'],
-      connectSrc: ["'self'"],
+      connectSrc: ["'self'", ...ALLOWED_ORIGINS],
       objectSrc: ["'none'"],
     },
   },
 }))
+
+if (ALLOWED_ORIGINS.length) {
+  app.use((req, res, next) => {
+    const origin = req.get('origin')
+    if (origin && ALLOWED_ORIGINS.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin)
+      res.setHeader('Vary', 'Origin')
+      res.setHeader('Access-Control-Allow-Credentials', 'true')
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-BCS')
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+      if (req.method === 'OPTIONS') return res.sendStatus(204)
+    }
+    next()
+  })
+}
 const jsonSmall = express.json({ limit: '1mb' })
 const jsonLarge = express.json({ limit: '20mb' })
 app.use((req, res, next) => (req.path === '/api/restore' ? jsonLarge : jsonSmall)(req, res, next))
@@ -119,7 +137,7 @@ const COOKIE = 'bcs_session'
 const SESSION_HOURS = 8
 const cookieOpts = {
   httpOnly: true,
-  sameSite: 'lax',
+  sameSite: ALLOWED_ORIGINS.length && PROD && process.env.COOKIE_SECURE !== 'false' ? 'none' : 'lax',
   secure: PROD && process.env.COOKIE_SECURE !== 'false',
   maxAge: SESSION_HOURS * 3600 * 1000,
   path: '/',
