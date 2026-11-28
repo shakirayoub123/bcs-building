@@ -241,20 +241,8 @@ function BackToTop() {
 
 export function PublicLayout() {
   const { pathname } = useLocation()
-  const { status, reload } = useData()
+  const { status } = useData()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  if (status === 'offline') {
-    return (
-      <div className="grid min-h-screen place-items-center bg-brand-950 px-6 text-center text-white">
-        <div className="flex flex-col items-center gap-4">
-          <Logo className="h-20 w-24" light />
-          <h1 className="font-display text-2xl font-bold">We’ll be right back</h1>
-          <p className="max-w-sm text-white/70">The website can’t reach its server right now. Please try again in a moment.</p>
-          <button onClick={reload} className="btn-primary mt-2">Try again</button>
-        </div>
-      </div>
-    )
-  }
   if (status === 'loading') {
     return (
       <div className="grid min-h-screen place-items-center bg-brand-950">

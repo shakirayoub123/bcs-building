@@ -2,11 +2,28 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { api } from '../lib/api'
+import {
+  defaultSettings,
+  defaultProducts,
+  defaultGallery,
+  defaultEvents,
+  defaultAnnouncements,
+  defaultSavings,
+  defaultNotices,
+  defaultLeadership,
+} from '../data/seedFallback'
 
-// Empty shell until /api/content arrives. All real content lives on the server.
+// Built-in fallback content so the public site still loads if the backend is offline or waking up.
 const fallback = () => ({
-  settings: { siteName: 'Building Centre Srinagar', department: 'Housing & Urban Development Department, UT of Jammu & Kashmir' },
-  products: [], gallery: [], events: [], announcements: [], savings: [], notices: [], leadership: [], enquiries: [],
+  settings: defaultSettings,
+  products: defaultProducts,
+  gallery: defaultGallery,
+  events: defaultEvents,
+  announcements: defaultAnnouncements,
+  savings: defaultSavings,
+  notices: defaultNotices,
+  leadership: defaultLeadership,
+  enquiries: [],
 })
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4)
